@@ -44,7 +44,7 @@ require_once __DIR__ . '/../includes/dashboard_header.php';
     <div class="content-card-body">
         <div class="table-container">
             <table class="data-table">
-                <thead><tr><th>Title</th><th>Goal</th><th>Received</th><th>Progress</th><th>Status</th><th>Actions</th></tr></thead>
+                <thead><tr><th>Title</th><th>Goal</th><th>Received</th><th>Progress</th><th>Start</th><th>End</th><th>Status</th><th>Actions</th></tr></thead>
                 <tbody>
                     <?php if ($campaigns->num_rows > 0): while ($c = $campaigns->fetch_assoc()):
                         $progress = $c['goal_amount'] > 0 ? min(100, round(($c['received_amount']/$c['goal_amount'])*100)) : 0; ?>
@@ -56,6 +56,8 @@ require_once __DIR__ . '/../includes/dashboard_header.php';
                             <div class="progress-bar" style="width:100px;"><div class="progress" style="width:<?php echo $progress; ?>%;"></div></div>
                             <span style="font-size:0.8rem;"><?php echo $progress; ?>%</span>
                         </td>
+                        <td><?php echo $c['start_date'] ? date('d M Y', strtotime($c['start_date'])) : '—'; ?></td>
+                        <td><?php echo $c['end_date'] ? date('d M Y', strtotime($c['end_date'])) : '—'; ?></td>
                         <td><span class="badge badge-<?php echo $c['status']; ?>"><?php echo ucfirst($c['status']); ?></span></td>
                         <td class="actions">
                             <button class="btn btn-navy btn-sm edit-camp"
@@ -71,7 +73,7 @@ require_once __DIR__ . '/../includes/dashboard_header.php';
                         </td>
                     </tr>
                     <?php endwhile; else: ?>
-                        <tr><td colspan="6" style="text-align:center;">No campaigns found.</td></tr>
+                        <tr><td colspan="8" style="text-align:center;">No campaigns found.</td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>

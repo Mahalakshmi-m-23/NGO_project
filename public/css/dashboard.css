@@ -281,3 +281,82 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* ============================================
+   Enhanced UI — Animated Progress Bars
+   ============================================ */
+@keyframes progressFill {
+    from { width: 0; }
+}
+
+.progress-bar .progress {
+    animation: progressFill 1.2s ease-out;
+}
+
+/* Dash card hover lift */
+.dash-card {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.dash-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+
+/* Table row hover */
+.data-table tbody tr {
+    transition: background 0.2s ease;
+}
+.data-table tbody tr:hover {
+    background: rgba(26,35,126,0.04);
+}
+
+/* Content card subtle transition */
+.content-card {
+    transition: box-shadow 0.25s ease;
+}
+.content-card:hover {
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+}
+
+/* Badge styles */
+.badge { display:inline-block; padding:4px 10px; border-radius:12px; font-size:0.78rem; font-weight:600; font-family:Arial,sans-serif; }
+.badge-active { background:#e8f5e9; color:#2e7d32; }
+.badge-completed { background:#e3f2fd; color:#1565c0; }
+.badge-paused { background:#fff3e0; color:#e65100; }
+.badge-upcoming { background:#e8f5e9; color:#2e7d32; }
+.badge-ongoing { background:#e3f2fd; color:#1565c0; }
+.badge-cancelled { background:#ffebee; color:#c62828; }
+
+/* Star rating colors */
+.star-gold { color: #f9a825; }
+.star-gray { color: #ccc; }
+
+/* Rating bar */
+.rating-bar { display:flex; align-items:center; gap:6px; }
+.rating-bar .bar-track { width:80px; height:8px; background:#eee; border-radius:4px; overflow:hidden; }
+.rating-bar .bar-fill { height:100%; background: var(--green); border-radius:4px; animation: progressFill 1s ease-out; }
+
+/* Search/filter bar enhancements */
+.search-bar { display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; align-items:center; }
+.search-bar input, .search-bar select { padding:8px 12px; border:1px solid var(--gray); border-radius:var(--radius); font-family:Arial,sans-serif; font-size:0.9rem; }
+.search-bar input:focus, .search-bar select:focus { border-color: var(--navy); outline:none; box-shadow:0 0 0 2px rgba(26,35,126,0.15); }
+
+/* Export buttons */
+.export-btns { display:flex; gap:10px; flex-wrap:wrap; }
+.btn-export { display:inline-flex; align-items:center; gap:6px; padding:8px 18px; border:1px solid var(--gray); border-radius:var(--radius); background:var(--white); color:var(--text-primary); font-family:Arial,sans-serif; font-size:0.85rem; cursor:pointer; transition:all 0.2s ease; }
+.btn-export:hover { background:var(--navy); color:var(--white); border-color:var(--navy); }
+.btn-export i { font-size:0.9rem; }
+
+/* Donor history modal table */
+.history-table { width:100%; border-collapse:collapse; font-size:0.85rem; }
+.history-table th, .history-table td { padding:8px 12px; text-align:left; border-bottom:1px solid #eee; }
+.history-table th { background:var(--navy-dark); color:var(--white); font-weight:600; }
+
+/* Smooth modal entrance */
+.modal-overlay.active .modal {
+    animation: modalSlideIn 0.3s ease-out;
+}
+@keyframes modalSlideIn {
+    from { transform: translateY(-20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}

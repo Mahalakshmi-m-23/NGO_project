@@ -20,8 +20,13 @@ $feedbackByCat = $conn->query("SELECT category, COUNT(*) c, ROUND(AVG(rating),1)
 $pageTitle = 'Reports';
 require_once __DIR__ . '/../includes/dashboard_header.php';
 ?>
-<h1>Reports &amp; Analytics</h1>
-<p>Live statistics generated directly from the database.</p>
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px;">
+    <div><h1>Reports &amp; Analytics</h1><p>Live statistics generated directly from the database.</p></div>
+    <div class="export-btns">
+        <button class="btn-export" onclick="window.print()"><i class="fas fa-file-pdf"></i> Export PDF</button>
+        <button class="btn-export" onclick="exportCSV()"><i class="fas fa-file-csv"></i> Export CSV</button>
+    </div>
+</div>
 
 <div class="dashboard-stats">
     <div class="dash-card"><div class="dash-card-icon green"><i class="fas fa-rupee-sign"></i></div><div class="dash-card-info"><h4>&#8377;<?php echo number_format($totalDonations); ?></h4><p>Total Donations</p></div></div>
@@ -87,4 +92,25 @@ require_once __DIR__ . '/../includes/dashboard_header.php';
         </div>
     </div>
 </div>
+<script>
+function exportCSV() {
+    var tables = document.querySelectorAll('.data-table');
+    var csv = '';
+    tables.forEach(function(table, idx) {
+        var heading = table.closest('.content-card');
+        if (heading) { var h = heading.querySelector('h3'); if (h) csv += h.textContent + '\n'; }
+        table.querySelectorAll('tr').forEach(function(row) {
+            var cols = [];
+            row.querySelectorAll('th, td').forEach(function(cell) { cols.push('"' + cell.textContent.trim().replace(/"/g, '""') + '"'); });
+            csv += cols.join(',') + '\n';
+        });
+        csv += '\n';
+    });
+    var blob = new Blob([csv], {type: 'text/csv'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'UnityCare_Report_' + new Date().toISOString().slice(0,10) + '.csv';
+    a.click();
+}
+</script>
 <?php require_once __DIR__ . '/../includes/dashboard_footer.php'; $conn->close(); ?>

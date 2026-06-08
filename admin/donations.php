@@ -35,7 +35,15 @@ if (isset($_GET['delete'])) {
     redirect(APP_URL . '/admin/donations.php');
 }
 
-$donations = $conn->query("SELECT d.*, u.name donor, c.title campaign FROM donations d JOIN users u ON d.donor_id=u.id JOIN campaigns c ON d.campaign_id=c.id ORDER BY d.transaction_date DESC");
+$searchDon = sanitize($_GET['search'] ?? '');
+$filterCamp = intval($_GET['campaign'] ?? 0);
+$donQuery = "SELECT d.*, u.name donor, c.title campaign FROM donations d JOIN users u ON d.donor_id=u.id JOIN campaigns c ON d.campaign_id=c.id";
+$conditions = [];
+if ($searchDon) $conditions[] = "(u.name LIKE '%" . $conn->real_escape_string($searchDon) . "%' OR c.title LIKE '%" . $conn->real_escape_string($searchDon) . "%')";
+if ($filterCamp) $conditions[] = "d.campaign_id=" . $filterCamp;
+if ($conditions) $donQuery .= " WHERE " . implode(' AND ', $conditions);
+$donQuery .= " ORDER BY d.transaction_date DESC";
+$donations = $conn->query($donQuery);
 $donors = $conn->query("SELECT id, name FROM users WHERE role='donor' ORDER BY name");
 $campaignList = $conn->query("SELECT id, title FROM campaigns WHERE status='active' ORDER BY title");
 $total = $conn->query("SELECT COALESCE(SUM(amount),0) t FROM donations")->fetch_assoc()['t'];
@@ -56,9 +64,22 @@ require_once __DIR__ . '/../includes/dashboard_header.php';
 <div class="content-card">
     <div class="content-card-header"><h3>Donation History</h3></div>
     <div class="content-card-body">
+        <form class="search-bar" method="GET">
+            <input type="text" name="search" placeholder="Search by donor or campaign..." value="<?php echo htmlspecialchars($searchDon); ?>">
+            <select name="campaign">
+                <option value="0">All Campaigns</option>
+                <?php
+                $allCamps = $conn->query("SELECT id, title FROM campaigns ORDER BY title");
+                while ($ac = $allCamps->fetch_assoc()): ?>
+                    <option value="<?php echo $ac['id']; ?>" <?php echo $filterCamp==$ac['id']?'selected':''; ?>><?php echo htmlspecialchars($ac['title']); ?></option>
+                <?php endwhile; ?>
+            </select>
+            <button type="submit" class="btn btn-navy">Filter</button>
+            <?php if ($searchDon || $filterCamp): ?><a href="<?php echo APP_URL; ?>/admin/donations.php" class="btn btn-navy">Clear</a><?php endif; ?>
+        </form>
         <div class="table-container">
             <table class="data-table">
-                <thead><tr><th>ID</th><th>Donor</th><th>Campaign</th><th>Amount</th><th>Method</th><th>Date</th><th>Actions</th></tr></thead>
+                <thead><tr><th>ID</th><th>Donor</th><th>Campaign</th><th>Amount</th><th>Method</th><th>Notes</th><th>Date</th><th>Actions</th></tr></thead>
                 <tbody>
                     <?php if ($donations->num_rows > 0): while ($d = $donations->fetch_assoc()): ?>
                     <tr>
@@ -67,11 +88,12 @@ require_once __DIR__ . '/../includes/dashboard_header.php';
                         <td><?php echo htmlspecialchars($d['campaign']); ?></td>
                         <td>&#8377;<?php echo number_format($d['amount']); ?></td>
                         <td><?php echo htmlspecialchars($d['payment_method']); ?></td>
+                        <td><?php echo htmlspecialchars($d['notes'] ?? ''); ?></td>
                         <td><?php echo date('d M Y', strtotime($d['transaction_date'])); ?></td>
                         <td class="actions"><a class="btn btn-danger btn-sm delete-btn" href="<?php echo APP_URL; ?>/admin/donations.php?delete=<?php echo $d['id']; ?>">Delete</a></td>
                     </tr>
                     <?php endwhile; else: ?>
-                        <tr><td colspan="7" style="text-align:center;">No donations recorded.</td></tr>
+                        <tr><td colspan="8" style="text-align:center;">No donations recorded.</td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>
